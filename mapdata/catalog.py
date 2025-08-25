@@ -25,16 +25,6 @@ def list_maps():
             print("-" * 40)
 
 
-# function to check if the map file exists at the path mentioned in catalog
-# def check_map_exists(place_name, network_type):
-#     creatcatt()
-#     with open(catt, 'r') as f:
-#         catalog = json.load(f)
-#         if place_name in catalog:
-#             if catalog[place_name]["network_type"] == network_type:
-#                 return True
-#     return False
-
 def check_map_exists(place_name, network_type):
     creatcatt()
     with open(catt, 'r') as f:
@@ -47,18 +37,6 @@ def check_map_exists(place_name, network_type):
     return False
 
 
-# def add_to_catt(place_name, network_type, mapfilepath, nodes, edges):
-#     creatcatt()
-#     with open(catt, 'r+') as f:
-#         catalog = json.load(f)
-#         catalog[place_name] = {
-#             "network_type": network_type,
-#             "mapfile": mapfilepath,
-#             "nodes": nodes,
-#             "edges": edges
-#         }
-#         f.seek(0)
-#         json.dump(catalog, f)
 
 def add_to_catt(place_name, network_type, mapfilepath, nodes, edges):
     creatcatt()
