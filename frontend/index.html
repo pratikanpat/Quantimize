@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quantimize — Corridor Ops</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <!-- Font Awesome for icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+  <style>
+    :root{
+      --brand:#0d6efd;
+      --muted:#6c757d;
+      --card-bg: #ffffff;
+      --glass: rgba(255,255,255,0.85);
+    }
+    body{
+      background: linear-gradient(180deg,#f6f9ff 0%, #f3f6fb 50%, #eef4ff 100%);
+      min-height:100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      color:#222;
+    }
+    .app-header{
+      backdrop-filter: blur(6px);
+      background: linear-gradient(90deg, rgba(255,255,255,0.7), rgba(255,255,255,0.5));
+      border-bottom: 1px solid rgba(0,0,0,0.04);
+      box-shadow: 0 6px 20px rgba(13,110,253,0.04);
+    }
+    .brand {
+      font-weight:700; letter-spacing:-0.3px; color:var(--brand);
+      display:flex; align-items:center; gap:10px;
+    }
+    .brand .logo {
+      height:36px; width:36px; border-radius:10px;
+      background: linear-gradient(135deg,var(--brand), #7b61ff);
+      display:flex; align-items:center; justify-content:center; color:white; font-weight:700; box-shadow: 0 4px 12px rgba(13,110,253,0.12);
+    }
+
+    .control-card {
+      border: 0; border-radius:12px; background:var(--glass); padding:14px;
+      box-shadow: 0 6px 20px rgba(16,24,40,0.05);
+    }
+
+    .corridor-card {
+      transition: transform .15s ease, box-shadow .15s ease;
+      border-radius:10px; border:1px solid rgba(0,0,0,0.04);
+    }
+    .corridor-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(13,110,253,0.08); }
+
+    .stat {
+      font-size:0.95rem; font-weight:600;
+    }
+
+    .iframe-wrap { height: 520px; border-radius:12px; overflow:hidden; border:1px solid rgba(0,0,0,0.06); }
+    iframe { width:100%; height:100%; border:0; }
+
+    .small-muted { color:var(--muted); font-size:0.875rem; }
+
+    .loading-dot { animation: pulse 1s infinite ease-in-out; }
+    @keyframes pulse { 0%{opacity:0.35;} 50%{opacity:1;} 100%{opacity:0.35;} }
+
+    footer { margin-top:18px; color:#5b6b84; font-size:0.9rem; text-align:center; }
+    @media (max-width: 980px){
+      .iframe-wrap { height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header py-3 px-4 mb-3">
+    <div class="container d-flex align-items-center justify-content-between">
+      <div class="d-flex align-items-center gap-3">
+        <div class="brand">
+          <div class="logo"><i class="fa-solid fa-bolt"></i></div>
+          <div>
+            <div style="font-size:1.05rem">Quantimize</div>
+            <div style="font-size:0.78rem; color:var(--muted)">Corridor Ops — routing & traffic scenarios</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <div class="small-muted">Local demo</div>
+        <button id="btnHelp" class="btn btn-outline-secondary btn-sm"><i class="fa-regular fa-circle-question"></i> Help</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container mb-4">
+    <div class="row g-3">
+      <!-- controls column -->
+      <div class="col-lg-4">
+        <div class="control-card mb-3">
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <div>
+              <div class="small-muted">Target place</div>
+              <div class="h6 mb-0" id="uiPlaceLabel">Pune, India</div>
+            </div>
+            <div>
+              <button id="btnGenerate" class="btn btn-primary"><i class="fa-solid fa-play me-2"></i>Generate</button>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small-muted">Place</label>
+            <input id="place" class="form-control form-control-sm" value="Pune, India" />
+          </div>
+          <div class="mb-2 row gx-2">
+            <div class="col-7">
+              <label class="form-label small-muted">Start (place or lat,lon)</label>
+              <input id="start" class="form-control form-control-sm" value="Wagholi, Pune" />
+            </div>
+            <div class="col-5">
+              <label class="form-label small-muted">k</label>
+              <input id="k" class="form-control form-control-sm" type="number" value="5" />
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <label class="form-label small-muted">End (place or lat,lon)</label>
+            <input id="end" class="form-control form-control-sm" value="Pune Municipal Corporation, Pune" />
+          </div>
+
+          <div class="mb-2 d-flex gap-2 align-items-center">
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" id="diversify" checked>
+              <label class="form-check-label small-muted" for="diversify">Diversify</label>
+            </div>
+            <div style="flex:1">
+              <label class="form-label small-muted">Penalty</label>
+              <input id="penalty" class="form-control form-control-sm" value="2.0" />
+            </div>
+          </div>
+
+          <div class="d-flex gap-2 mt-2">
+            <button id="btnGenerate2" class="btn btn-success btn-sm flex-grow-1"><i class="fa-solid fa-route me-2"></i>Run & Preview</button>
+            <button id="btnClear" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-eraser"></i></button>
+          </div>
+
+          <div class="mt-3 small-muted">
+            <div><strong>Tips:</strong></div>
+            <ul style="margin:6px 0 0 16px; padding:0;">
+              <li>Use place names (geocoded) or lat,lon pairs.</li>
+              <li>Click a corridor in the list to preview it in the map on the right.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card corridor-card p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div><strong>Corridors</strong><div class="small-muted">Top candidates (scored)</div></div>
+            <div id="summaryCount" class="small-muted">—</div>
+          </div>
+
+          <div id="corrList" style="max-height:320px; overflow:auto; display:grid; gap:8px;"></div>
+
+          <div class="mt-3 d-flex gap-2">
+            <button id="btnDownloadAll" class="btn btn-outline-primary btn-sm flex-grow-1"><i class="fa-solid fa-file-arrow-down me-2"></i>Download JSON</button>
+            <button id="btnOpenCombined" class="btn btn-primary btn-sm"><i class="fa-solid fa-globe me-2"></i>Open map</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- map & preview column -->
+      <div class="col-lg-8">
+        <div class="card p-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div>
+              <strong>Map preview</strong>
+              <div class="small-muted">Combined corridors & highlighted route preview</div>
+            </div>
+            <div id="previewStatus" class="small-muted">idle</div>
+          </div>
+
+          <div class="iframe-wrap">
+            <iframe id="mapPreview" src="" title="Map preview"></iframe>
+          </div>
+
+          <div class="mt-3 d-flex gap-2 align-items-center">
+            <div id="curSelected" class="small-muted">No corridor selected</div>
+            <div class="ms-auto">
+              <button id="btnZoom" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-expand"></i></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <div><strong>Corridor table</strong><div class="small-muted">ETA, length, intersections, score</div></div>
+            <div class="small-muted">Interactive</div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover table-sm" id="corrTable">
+              <thead class="table-light">
+                <tr>
+                  <th>#</th><th>ETA (min)</th><th>Length (km)</th><th>Intersections</th><th>Score</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer class="mt-4">
+      Quantimize — prototype • Data source: OpenStreetMap • For demo only
+    </footer>
+  </main>
+
+  <!-- Modal: corridor JSON -->
+  <div class="modal fade" id="jsonModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Corridor details</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body"><pre id="modalJson" style="white-space:pre-wrap; max-height:420px; overflow:auto;"></pre></div>
+        <div class="modal-footer"><button class="btn btn-secondary" data-bs-dismiss="modal">Close</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap + scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

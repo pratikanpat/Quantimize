@@ -1,3 +1,4 @@
+# mapdata/catalog.py
 import os
 import json
 
@@ -5,12 +6,11 @@ catt = "mapdata/catalog.json"
 
 def creatcatt():
     if not os.path.exists(catt):
-        # creates a catalog file if it does not eist already
         with open(catt, 'w') as f:
             json.dump({}, f)
 
-# pass a dictionary with map name and type
 def list_maps():
+    creatcatt()
     with open(catt, 'r') as f:
         catalog = json.load(f)
         if not catalog:
@@ -24,19 +24,14 @@ def list_maps():
             print(f"  Nodes: {details['nodes']}, Edges: {details['edges']}")
             print("-" * 40)
 
-
 def check_map_exists(place_name, network_type):
     creatcatt()
     with open(catt, 'r') as f:
         catalog = json.load(f)
-    if place_name in catalog:
-        entry = catalog[place_name]
-        # ensure both network type matches AND file exists on disk
-        if entry.get("network_type") == network_type and os.path.exists(entry.get("mapfile", "")):
-            return True
+        if place_name in catalog:
+            if catalog[place_name]["network_type"] == network_type:
+                return True
     return False
-
-
 
 def add_to_catt(place_name, network_type, mapfilepath, nodes, edges):
     creatcatt()
@@ -49,5 +44,5 @@ def add_to_catt(place_name, network_type, mapfilepath, nodes, edges):
             "edges": edges
         }
         f.seek(0)
-        json.dump(catalog, f, indent=2)
+        json.dump(catalog, f)
         f.truncate()

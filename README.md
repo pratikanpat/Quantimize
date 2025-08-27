@@ -24,3 +24,23 @@ Example usage: python main.py --list python main.py -d -n 'Pune, India' -t 'driv
 ## things to add
 - [ ] ability to visualize path and output html
 - [ ] the real fukin thing QUANTUM THINGY MAGIC  
+
+
+
+
+
+
+
+
+
+Quantimize — project snapshot (final)
+
+Setup:
+1. pip install -r requirements.txt
+2. python main.py -d -n "Pune, India" -t drive   # download map (once)
+3. uvicorn backend.app:app --reload --port 8000
+4. Run CLI examples or use frontend.
+
+CLI examples:
+- python main.py --route -n "Pune, India" -t drive --start_place "Wagholi, Pune" --end_place "Pune Municipal Corporation, Pune" --open
+- python main.py --corridors -n "Pune, India" -t drive --start_place "Wagholi, Pune" --end_place "Pune Municipal Corporation, Pune" --k_paths 7 --diversify --penalty 2.0 --open
