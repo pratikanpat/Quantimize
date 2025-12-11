@@ -1,6 +1,7 @@
 # backend/app.py
 from fastapi import FastAPI, File, UploadFile, HTTPException, Depends
 from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 import os, json, tempfile
@@ -14,6 +15,9 @@ import mapdata.visualize as mv
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Quantimize Backend (prototype)")
+
+# Serve the frontend from the same origin so the browser can call the API without CORS headaches.
+app.mount("/view", StaticFiles(directory="frontend", html=True), name="view")
 
 def get_db():
     db = SessionLocal()

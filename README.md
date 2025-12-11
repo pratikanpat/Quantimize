@@ -1,46 +1,111 @@
-# quantimize
+# **quantimize**
 
-## current progress
-cli tool can download a specific map and save it as graphml dataset and list current catalog
+Prototype toolkit for **corridor routing experiments**.
+Includes:
+
+* A **FastAPI backend**
+* A **CLI tool** for map downloading, routing, and corridor generation
+* A **lightweight frontend** served directly by the backend
+
+Ideal for experimenting with routing diversity, k-paths, corridor generation, and visualizing OSM networks.
+
+---
+
+## 📦 **Features**
+
+* Download OpenStreetMap networks as **GraphML**
+* Compute **single routes**
+* Generate **k-diverse corridors** with optional penalties
+* Visualize networks and routes in HTML
+* FastAPI backend + static UI at `/ui`
+* Automatic caching and artifact storage
+
+---
+
+## 🚀 **Quickstart (Windows PowerShell)**
+
+```powershell
+# 1) Clone / open the project
+cd quantimize
+
+# 2) Create & activate virtual environment (Python 3.11+ recommended)
+python -m venv .venv
+.\.venv\Scripts\Activate
+
+# 3) Install dependencies (GeoPandas/OSMnx take a bit)
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+
+# 4) Download a sample map (example: Pune driving network)
+python main.py -d -n "Pune, India" -t drive
+
+# 5) Start backend + UI (http://localhost:8000/ui)
+uvicorn backend.app:app --reload --port 8000
+```
+
+Open **[http://localhost:8000/ui](http://localhost:8000/ui)** to use the in-browser interface.
+Generated HTML/JSON artifacts go to `mapdata/downloads/`.
+
+---
+
+## 🧰 **CLI Cheatsheet**
+
+```powershell
+# List local cached maps
+python main.py --list
+
+# Download a map
+python main.py -d -n "Pune, India" -t drive
+
+# Visualize a saved map
+python main.py --visualize -n "Pune, India" -t drive --open
+
+# Compute a single route
+python main.py --route -n "Pune, India" -t drive `
+  --start_place "Wagholi, Pune" `
+  --end_place "Pune Municipal Corporation, Pune" `
+  --open
+
+# Generate k-path corridor set
+python main.py --corridors -n "Pune, India" -t drive `
+  --start_place "Wagholi, Pune" `
+  --end_place "Pune Municipal Corporation, Pune" `
+  --k_paths 7 --diversify --penalty 2.0 --open
+```
+
+All outputs (maps, GraphML, corridor JSON, visuals) are stored under:
 
 ```
-❯ py .\main.py -h
-usage: main.py [-h] [-l] [-d] [-n PLACE_NAME] [-t NETWORK_TYPE]
-
-Download map data and more functions coming soon.
-
-options:
-  -h, --help            show this help message and exit
-  -l, --list            List all available maps.
-  -d, --download        Download the map data.
-  -n PLACE_NAME, --place_name PLACE_NAME
-                        Name of the place to download the map for.
-  -t NETWORK_TYPE, --network_type NETWORK_TYPE
-                        Type of network to download (e.g., 'drive', 'walk').
-
-Example usage: python main.py --list python main.py -d -n 'Pune, India' -t 'drive'
+mapdata/downloads/
 ```
 
-## things to add
-- [ ] ability to visualize path and output html
-- [ ] the real fukin thing QUANTUM THINGY MAGIC  
+---
 
+## 🗂️ **Project Structure**
 
+```
+quantimize/
+│
+├── backend/           # FastAPI backend
+│   └── app.py
+│
+├── frontend/          # UI served at /ui
+│
+├── mapdata/
+│   └── downloads/     # Saved maps, corridors, HTML routes
+│
+├── cache/             # Internal cached tiles/metadata
+│
+├── main.py            # CLI entrypoint
+└── requirements.txt
+```
 
+---
 
+## 📝 **Notes & Troubleshooting**
 
+* First-time installation on Windows may require **Microsoft C++ Build Tools**, especially for GeoPandas and pyproj.
+* If corridors are regenerated in the UI, new merged maps + JSON will appear under `mapdata/downloads/`.
+* Works best on Python **3.11+**.
 
-
-
-
-Quantimize — project snapshot (final)
-
-Setup:
-1. pip install -r requirements.txt
-2. python main.py -d -n "Pune, India" -t drive   # download map (once)
-3. uvicorn backend.app:app --reload --port 8000
-4. Run CLI examples or use frontend.
-
-CLI examples:
-- python main.py --route -n "Pune, India" -t drive --start_place "Wagholi, Pune" --end_place "Pune Municipal Corporation, Pune" --open
-- python main.py --corridors -n "Pune, India" -t drive --start_place "Wagholi, Pune" --end_place "Pune Municipal Corporation, Pune" --k_paths 7 --diversify --penalty 2.0 --open
+---
